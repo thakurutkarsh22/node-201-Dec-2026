@@ -1,6 +1,7 @@
 const users = require("../userData");
 
-function GetAllUsers (req, res) {
+
+function GetAllUsers (req, res, next) {
     const data = users;
     res.json(data);
 }
