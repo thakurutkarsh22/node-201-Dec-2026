@@ -4,7 +4,6 @@ async function createBlog(req, res) {
     const {title, content, author} = req.body;
 
     // create the blog object
-
     const blogObject = BlogModel({
         title,
         content,
