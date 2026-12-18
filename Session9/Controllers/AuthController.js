@@ -26,11 +26,18 @@ async function login(req, res) {
     const {email, password} = req.body;
 
     try {
-        const user = await AuthService.login(email, password);
+        const data = await AuthService.login(email, password);
+
+        res.cookie("token", data.token, {
+            httpOnly: true,
+            secure: true,
+        })
+
         return res.status(200).json({
             success: true,
             message: "User logged in successfully",
-            data: user,
+            user: data.user,
+            token: data.token,
         })
     } catch (Error) {
         console.log("login controller", "error", Error);

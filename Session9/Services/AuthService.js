@@ -3,6 +3,9 @@
 
 const UserModel = require("../Models/UserModel");
 const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
+require("dotenv").config();
+const JWT_SECRET = process.env.JWT_SECRET;
 
 class AuthService {
 
@@ -42,9 +45,21 @@ class AuthService {
             
             if(!isPasswordCorrect) {
                 throw new Error("Password is incorrect");
-            }
+            } else {
+                // generate the JWT TOKEN 
+                const payload = {
+                    name: user.name,
+                    email: user.email,
+                    age: user.age,
+                    gender: user.gender,
+                }
+                const jwtToken = jwt.sign(payload, JWT_SECRET, {expiresIn: "10000"})
 
-            return user;
+                return {
+                    user: user,
+                    token: jwtToken,
+                }
+            }
         } catch (error) {
             console.log("login service", "error", error);
             throw error;
