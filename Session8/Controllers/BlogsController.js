@@ -1,18 +1,12 @@
 const BlogModel = require("../Models/BlogsModel");
+const BlogService = require("../Services/BlogService");
 
 async function createBlog(req, res) {
     const {title, content, author} = req.body;
 
-    // create the blog object
-    const blogObject = BlogModel({
-        title,
-        content,
-        author,
-    });
 
-    // talk to the database to store it
     try {
-        const response = await blogObject.save();
+        const response = await BlogService.createBlog(title, content, author);
         res.status(201).json({
             success: true,
             message: "Blog created successfully",
@@ -22,7 +16,7 @@ async function createBlog(req, res) {
         res.status(500).json({
             success: false,
             message: "Blog creation failed",
-            error: error,
+            error: error.message,
         });
     }
     

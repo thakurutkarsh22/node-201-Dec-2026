@@ -2,17 +2,19 @@
 // DI - dependency injection 
 
 const UserModel = require("../Models/UserModel");
+const bcrypt = require("bcrypt");
 
 class AuthService {
 
     static async register(name, email, age, gender, password) {
          // create the user object - business logic
+        const encryptedPassword = await this.encryptPassword(password);
         const userObject = UserModel({
             name,
             email,
             age,
             gender,
-            password,
+            password: encryptedPassword,
         });
 
         // talk to the database to store it
@@ -32,11 +34,13 @@ class AuthService {
                 throw new Error("User not found give the correct email");
             }
 
-            const dbUserPassword = user.password;
-            const inputPassword = password;
+            const dbUserPassword = user.password; // encrypted password - $2b$10$asdf1234
+            const inputPassword = password; // asdf1234
 
-            if(dbUserPassword !== inputPassword) {
-                console.log("login service", "password is incorrect");
+
+            const isPasswordCorrect = await bcrypt.compare(inputPassword, dbUserPassword); // true or false
+            
+            if(!isPasswordCorrect) {
                 throw new Error("Password is incorrect");
             }
 
@@ -45,6 +49,15 @@ class AuthService {
             console.log("login service", "error", error);
             throw error;
         }
+    }
+
+    static async encryptPassword(plainTextPassword) {
+        // plainTextPassword - asdf1234
+        const saltRounds = 10;
+        // encryptedPassword - $2b$10$asdf1234
+        // even though 2 people have same password, they will have different encrypted passwords
+        const encryptedPassword = await bcrypt.hash(plainTextPassword, saltRounds);
+        return encryptedPassword;
     }
 
     static async findUserByEmail(searchedEmail) {
